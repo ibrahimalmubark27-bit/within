@@ -16,4 +16,10 @@ export default defineConfig({
       "@": path.resolve(__dirname, "src"),
     },
   },
+  // dev-server only (لا تأثير على البناء/النشر)
+  server: {
+    host: true,
+    port: 5173,
+    allowedHosts: true,
+  },
 });

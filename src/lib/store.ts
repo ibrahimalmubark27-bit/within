@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from "react";
-import { SERVICES, type Category, type Service } from "./data";
+import { SERVICES, type Category, type Service, DEFAULT_DELIVERY_FEE } from "./data";
 
 /* ───────── Types ───────── */
 export type BookingStatus = "new" | "confirmed" | "completed" | "cancelled";
@@ -21,10 +21,16 @@ export interface Booking {
   time: string; // HH:MM
   duration: number;
   total: number;
+  /** Services subtotal (before delivery). */
+  subtotal?: number;
+  /** Home-visit delivery charge included in `total`. */
+  deliveryFee?: number;
   deposit: "half" | "full";
   depositAmount: number;
   name: string;
   phone: string;
+  /** Home address for the mobile-salon visit. */
+  address?: string;
   notes: string;
   artisan: string;
   method: "apple" | "card";
@@ -44,6 +50,8 @@ export interface Settings {
   whatsappDisplay: string;
   address: string;
   addressAr: string;
+  /** Home-visit delivery charge (QAR). */
+  deliveryFee?: number;
   /** Optional JSON endpoint shared by ALL visitors (PUT on save / GET on load). */
   syncUrl?: string;
   /** How many bookings may share one time slot before it closes automatically. */
@@ -81,7 +89,7 @@ export interface Media {
 }
 
 export const DEFAULT_MEDIA: Media = {
-  heroImage: "images/hero-original.jpg",
+  heroImage: "images/hero.jpg",
   storefrontImage: "images/atelier.jpg",
   shampooImage: "images/color.jpg",
   basinImage: "images/pedicure.jpg",
@@ -99,13 +107,18 @@ export interface State {
 }
 
 /* ───────── Storage ───────── */
-const KEY = "within-admin-v1";
+const KEY = "within-admin-v2";
+/** v1 could still hold a hard-coded delivery charge. The fee is intentionally empty
+    (it varies by zone), so it is dropped when an old payload is migrated. */
+const LEGACY_KEYS = ["within-admin-v1"];
 
 export const DEFAULT_SETTINGS: Settings = {
   whatsapp: "97431011007",
   whatsappDisplay: "+974 3101 1007",
   address: "Pearl Boulevard, The Pearl-Qatar, Doha",
   addressAr: "بوليفارد اللؤلؤة، اللؤلؤة-قطر، الدوحة",
+  /** 0 / undefined = غير محدد — يختلف حسب المنطقة */
+  deliveryFee: DEFAULT_DELIVERY_FEE,
 };
 
 /** Keeps the owner's device on the live number even if localStorage still holds the old placeholder. */
@@ -116,6 +129,7 @@ function reconcileSettings(raw: Partial<Settings> | undefined): Settings {
   if (!s.slotCapacity || s.slotCapacity < 1) s.slotCapacity = 3;
   if (!Array.isArray(s.blockedSlots)) s.blockedSlots = [];
   if (!Array.isArray(s.slotRules)) s.slotRules = [];
+  if (typeof s.deliveryFee !== "number" || s.deliveryFee < 0) s.deliveryFee = 0;
   return s;
 }
 
@@ -191,29 +205,44 @@ function seed(): Booking[] {
   };
 
   return [
-    make(1, "Amal Al-Thani", "3312 4478", ["Long-Wear Gel Polish Application", "The Essential Classic Pedicure"], iso(0, 17, 30), "17:30", "Maya", "confirmed", "deposit", "half", "apple", "Gel in soft nude."),
-    make(2, "Layla Haddad", "5590 1123", ["Bespoke Balayage & Sun-Kissed Lights"], iso(1, 10, 0), "10:00", "Noor", "new", "deposit", "half", "card", "Wants warm caramel tones."),
-    make(3, "Noora Al-Kuwari", "6674 9021", ["The Signature Atelier Blowout (Long)", "Classic Pure Polish Application"], iso(1, 19, 0), "19:00", "Sofia", "confirmed", "paid", "full", "apple"),
-    make(4, "Fatma Al-Sulaiti", "3045 7788", ["Full Dimensional Color Alchemy"], iso(2, 14, 30), "14:30", "Noor", "new", "pending", "half", "card", "Colour consultation first."),
-    make(5, "Maryam Zainal", "7712 3390", ["Couture Precision Cut & Styling", "Couture Deep Recovery Hair Ritual"], iso(-2, 16, 0), "16:00", "Sofia", "completed", "paid", "full", "apple"),
-    make(6, "Hessa Al-Mannai", "5566 2210", ["Long-Wear Gel Polish Pedicure"], iso(-1, 12, 0), "12:00", "Maya", "cancelled", "refunded", "half", "card", "Rescheduled by guest."),
+    make(1, "Amal Al-Thani", "3312 4478", ["Long-Wear Gel Polish Application", "The Essential Classic Pedicure"], iso(0, 17, 30), "17:30", "Jhou", "confirmed", "deposit", "half", "apple", "Gel in soft nude."),
+    make(2, "Layla Haddad", "5590 1123", ["Bespoke Balayage & Sun-Kissed Lights"], iso(1, 10, 0), "10:00", "Lovely", "new", "deposit", "half", "card", "Wants warm caramel tones."),
+    make(3, "Noora Al-Kuwari", "6674 9021", ["The Signature Atelier Blowout (Long)", "Classic Pure Polish Application"], iso(1, 19, 0), "19:00", "Jannel", "confirmed", "paid", "full", "apple"),
+    make(4, "Fatma Al-Sulaiti", "3045 7788", ["Full Dimensional Color Alchemy"], iso(2, 14, 30), "14:30", "Lovely", "new", "pending", "half", "card", "Colour consultation first."),
+    make(5, "Maryam Zainal", "7712 3390", ["Couture Precision Cut & Styling", "Couture Deep Recovery Hair Ritual"], iso(-2, 16, 0), "16:00", "Jannel", "completed", "paid", "full", "apple"),
+    make(6, "Hessa Al-Mannai", "5566 2210", ["Long-Wear Gel Polish Pedicure"], iso(-1, 12, 0), "12:00", "Jhou", "cancelled", "refunded", "half", "card", "Rescheduled by guest."),
   ];
+}
+
+function hydrate(p: Partial<State>, dropDeliveryFee = false): State {
+  const settings = dropDeliveryFee
+    ? { ...(p.settings ?? {}), deliveryFee: DEFAULT_DELIVERY_FEE }
+    : p.settings;
+  return {
+    overrides: p.overrides ?? {},
+    custom: p.custom ?? [],
+    removed: p.removed ?? [],
+    bookings: p.bookings ?? [],
+    settings: reconcileSettings(settings),
+    locations: p.locations && p.locations.length ? p.locations : DEFAULT_LOCATIONS,
+    media: { ...DEFAULT_MEDIA, ...(p.media ?? {}), gallery: p.media?.gallery ?? DEFAULT_MEDIA.gallery },
+  };
 }
 
 function initial(): State {
   try {
     const raw = localStorage.getItem(KEY);
-    if (raw) {
-      const p = JSON.parse(raw) as State;
-      return {
-        overrides: p.overrides ?? {},
-        custom: p.custom ?? [],
-        removed: p.removed ?? [],
-        bookings: p.bookings ?? [],
-        settings: reconcileSettings(p.settings),
-        locations: p.locations && p.locations.length ? p.locations : DEFAULT_LOCATIONS,
-        media: { ...DEFAULT_MEDIA, ...(p.media ?? {}), gallery: p.media?.gallery ?? DEFAULT_MEDIA.gallery },
-      };
+    if (raw) return hydrate(JSON.parse(raw) as State);
+    for (const legacy of LEGACY_KEYS) {
+      const old = localStorage.getItem(legacy);
+      if (!old) continue;
+      const migrated = hydrate(JSON.parse(old) as State, true);
+      try {
+        localStorage.removeItem(legacy);
+      } catch {
+        /* ignore */
+      }
+      return migrated;
     }
   } catch {
     /* fresh start */
@@ -246,16 +275,7 @@ if (typeof window !== "undefined") {
   window.addEventListener("storage", (e: StorageEvent) => {
     if (e.key !== KEY || !e.newValue) return;
     try {
-      const p = JSON.parse(e.newValue) as State;
-      state = {
-        overrides: p.overrides ?? {},
-        custom: p.custom ?? [],
-        removed: p.removed ?? [],
-        bookings: p.bookings ?? [],
-        settings: reconcileSettings(p.settings),
-        locations: p.locations && p.locations.length ? p.locations : DEFAULT_LOCATIONS,
-        media: { ...DEFAULT_MEDIA, ...(p.media ?? {}), gallery: p.media?.gallery ?? DEFAULT_MEDIA.gallery },
-      };
+      state = hydrate(JSON.parse(e.newValue) as State);
       listeners.forEach((l) => l());
     } catch {
       /* ignore malformed payload */

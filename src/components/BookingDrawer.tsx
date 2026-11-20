@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type * as React from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useLang } from "../lib/i18n";
-import { ARTISANS, CATEGORY_LABEL, SHOW_ARTISAN_IMAGES, formatDuration, formatQAR, type Category, type Service } from "../lib/data";
+import { ARTISANS, CATEGORY_LABEL, DEFAULT_DELIVERY_FEE, SHOW_ARTISAN_IMAGES, formatDuration, formatQAR, type Category, type Service } from "../lib/data";
 import { admin as storeAdmin, resolveServices, useStore, type Booking as AdminBooking } from "../lib/store";
 import {
   PAYMENTS_ENABLED,
@@ -128,9 +128,15 @@ export function BookingDrawer({ open, onClose, initialService, cart, setCart }: 
   }, [step]);
 
   const chosen = useMemo(() => menu.filter((s) => cart.includes(s.id)), [menu, cart]);
-  const totalPrice = chosen.reduce((a, s) => a + s.price, 0);
+  const subtotal = chosen.reduce((a, s) => a + s.price, 0);
+  const deliveryFee = chosen.length ? (store.settings.deliveryFee ?? DEFAULT_DELIVERY_FEE) : 0;
+  const totalPrice = subtotal + deliveryFee;
+  /** 0 = غير محدد (يختلف حسب المنطقة) */
+  const deliveryLabel = deliveryFee > 0 ? formatQAR(deliveryFee, lang) : t.drawer.deliveryTbd;
   const totalDuration = chosen.reduce((a, s) => a + s.duration, 0);
   const due = deposit === "half" ? Math.round(totalPrice / 2) : totalPrice;
+  /** Home address is no longer collected in the form — the guest shares it on WhatsApp. */
+  const fullAddress = "";
   const artisanObj = ARTISANS.find((a) => a.id === artisan);
   const artisanName = artisanObj ? (lang === "ar" ? artisanObj.nameAr : artisanObj.name) : t.drawer.anyTitle;
 
@@ -160,7 +166,7 @@ export function BookingDrawer({ open, onClose, initialService, cart, setCart }: 
       return;
     }
     setError(null);
-    if (step === 1 && date && time) {
+    if (step === 2 && date && time) {
       const r = makeReference();
       setRef(r);
 
@@ -175,10 +181,13 @@ export function BookingDrawer({ open, onClose, initialService, cart, setCart }: 
             date,
             time,
             duration: totalDuration,
+            subtotal,
+            deliveryFee,
             total: totalPrice,
             deposit,
             name: name.trim(),
             phone: phone.replace(/\s/g, ""),
+            address: fullAddress,
             notes: notes.trim(),
           },
           lang,
@@ -211,10 +220,13 @@ export function BookingDrawer({ open, onClose, initialService, cart, setCart }: 
           date: d,
           time,
           duration: totalDuration,
+          subtotal,
+          deliveryFee,
           total: totalPrice,
           deposit,
           name: name.trim(),
           phone: phone.replace(/\s/g, ""),
+          address: fullAddress,
           notes: notes.trim(),
           artisan: artisanName,
           method,
@@ -229,7 +241,7 @@ export function BookingDrawer({ open, onClose, initialService, cart, setCart }: 
       }, 1400);
       return;
     }
-    if (step === 1) return;
+    if (step === 2) return;
     setDirection(1);
     setStep((s) => s + 1);
   };
@@ -250,10 +262,13 @@ export function BookingDrawer({ open, onClose, initialService, cart, setCart }: 
           date,
           time,
           duration: totalDuration,
+          subtotal,
+          deliveryFee,
           total: totalPrice,
           deposit,
           name: name.trim(),
           phone: phone.replace(/\s/g, ""),
+          address: fullAddress,
           notes: notes.trim(),
         }
       : null;
@@ -307,7 +322,7 @@ export function BookingDrawer({ open, onClose, initialService, cart, setCart }: 
                 <Magnetic strength={0.45}>
                 <span className="flex items-center gap-3 shrink-0">
                   <img
-                    src="https://i.postimg.cc/9M2tgrgG/IMG-4209.png"
+                    src="images/logo.png"
                     alt="within BEAUTY SALON AND SPA"
                     className="h-7 md:h-8 w-auto object-contain mix-blend-multiply"
                     loading="eager"
@@ -353,7 +368,7 @@ export function BookingDrawer({ open, onClose, initialService, cart, setCart }: 
                     {t.drawer.duration}{" "}
                     <Ticker value={formatDuration(totalDuration, lang)} className="text-espresso" />
                   </span>
-                  <span className="text-espresso/55">
+                  <span className="text-espresso/55" title={chosen.length ? `${t.drawer.delivery}: ${deliveryLabel}` : undefined}>
                     {t.drawer.total} <Ticker value={formatQAR(totalPrice, lang)} className="text-espresso font-medium" />
                   </span>
                 </span>
@@ -380,6 +395,8 @@ export function BookingDrawer({ open, onClose, initialService, cart, setCart }: 
                         onRemove={toggle}
                         lang={lang}
                         total={totalPrice}
+                        subtotal={subtotal}
+                        deliveryFee={deliveryFee}
                         duration={totalDuration}
                         labels={{
                           your: lang === "ar" ? "ملخص موعدكِ" : "Your summary",
@@ -420,7 +437,14 @@ export function BookingDrawer({ open, onClose, initialService, cart, setCart }: 
                   )}
                   {step === 1 && (
                     <>
-                      <StepHeading ref_={headingRef} title={t.drawer.s3.title} accent={t.drawer.s3.accent} sub={t.drawer.s3.sub} />
+                      <StepHeading ref_={headingRef} title={t.drawer.s2.title} accent={t.drawer.s2.accent} sub={t.drawer.s2.sub} />
+                      <StepArtisan value={artisan} onChange={setArtisan} />
+                      <div className="mt-12">
+                        <p className="font-display text-[30px] text-espresso leading-tight">
+                          {t.drawer.s3.title} <span className="accent">{t.drawer.s3.accent}</span>
+                        </p>
+                        <p className="mt-2 mb-6 text-[12.5px] text-espresso/60">{t.drawer.s3.sub}</p>
+                      </div>
                       <StepDate
                         date={date}
                         time={time}
@@ -559,6 +583,14 @@ export function BookingDrawer({ open, onClose, initialService, cart, setCart }: 
 
 /* ───────── Pieces ───────── */
 
+function HomeIcon({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden>
+      <path d="M4 11.5 12 5l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5h-5v5H5a1 1 0 0 1-1-1v-7.5Z" stroke="currentColor" strokeWidth="1" strokeLinejoin="round" />
+    </svg>
+  );
+}
+
 function Ticker({ value, className }: { value: string; className?: string }) {
   return (
     <span className={cn("relative inline-flex overflow-hidden align-bottom tabular-nums", className)}>
@@ -584,6 +616,8 @@ function BasketSummary({
   onRemove,
   lang,
   total,
+  subtotal,
+  deliveryFee,
   duration,
   labels,
 }: {
@@ -591,9 +625,13 @@ function BasketSummary({
   onRemove: (id: string) => void;
   lang: "en" | "ar";
   total: number;
+  subtotal: number;
+  deliveryFee: number;
   duration: number;
   labels: { your: string; empty: string; add: string; hide: string; remove: string };
 }) {
+  const { t } = useLang();
+  const deliveryText = deliveryFee > 0 ? formatQAR(deliveryFee, lang) : t.drawer.deliveryTbd;
   return (
     <div className="mb-7">
       <div className="flex items-baseline justify-between gap-4 mb-3">
@@ -629,6 +667,25 @@ function BasketSummary({
               </button>
             </li>
           ))}
+          {/* bill: services + home-visit delivery = total */}
+          <li className="px-4 py-3.5 bg-powder/35 space-y-1.5 text-[12.5px] text-espresso/70">
+            <div className="flex items-baseline justify-between">
+              <span>{t.drawer.subtotal}</span>
+              <span className="tabular-nums">{formatQAR(subtotal, lang)}</span>
+            </div>
+            <div className="flex items-baseline justify-between">
+              <span className="flex items-center gap-2">
+                <HomeIcon className="w-3.5 h-3.5 text-espresso/60" />
+                {t.drawer.delivery}
+                <span className="text-[10.5px] text-espresso/45">· {t.drawer.deliveryHint}</span>
+              </span>
+              <span className="tabular-nums">{deliveryText}</span>
+            </div>
+            <div className="flex items-baseline justify-between pt-1.5 border-t-[0.5px] border-espresso/15 text-espresso">
+              <span className="eyebrow !text-[9.5px]">{t.drawer.total}</span>
+              <span className="font-display text-[22px] tabular-nums">{formatQAR(total, lang)}</span>
+            </div>
+          </li>
         </ul>
       )}
     </div>
@@ -1045,7 +1102,7 @@ function StepProfile(p: {
           </span>
         </Field>
         <Field label={t.drawer.notes} hint={t.drawer.optional}>
-          <textarea className={inputCls + " resize-none"} rows={2} value={p.notes} onChange={(e) => p.setNotes(e.target.value)} placeholder={t.drawer.notesPh} />
+          <textarea className={inputCls + " resize-none"} rows={3} value={p.notes} onChange={(e) => p.setNotes(e.target.value)} aria-label={t.drawer.notes} />
         </Field>
       </div>
 
@@ -1245,9 +1302,32 @@ function Ticket({ summary, showRef }: { summary: BookingSummary; showRef?: boole
             </li>
           ))}
         </ul>
-        <div className="mt-5 pt-4 border-t-[0.5px] border-line flex items-end justify-between">
+        <div className="mt-4 pt-3 border-t-[0.5px] border-line space-y-1.5 text-[12.5px] text-espresso/70">
+          <div className="flex items-baseline justify-between">
+            <span>{t.drawer.subtotal}</span>
+            <span className="tabular-nums">{formatQAR(summary.subtotal, lang)}</span>
+          </div>
+          <div className="flex items-baseline justify-between">
+            <span className="flex items-center gap-2">
+              <HomeIcon className="w-3.5 h-3.5 text-espresso/60" />
+              {t.drawer.delivery}
+            </span>
+            <span className="tabular-nums">
+              {summary.deliveryFee > 0 ? formatQAR(summary.deliveryFee, lang) : t.drawer.deliveryTbd}
+            </span>
+          </div>
+        </div>
+        {summary.address && (
+          <p className="mt-3 text-[11.5px] leading-relaxed text-espresso/55">
+            <span className="eyebrow !text-[9px] text-espresso/45 me-2">{t.drawer.addressShort}</span>
+            {summary.address}
+          </p>
+        )}
+        <div className="mt-4 pt-4 border-t-[0.5px] border-line flex items-end justify-between">
           <div>
-            <p className="eyebrow text-espresso/45 !text-[9px]">{t.drawer.total}</p>
+            <p className="eyebrow text-espresso/45 !text-[9px]">
+              {summary.deliveryFee > 0 ? t.drawer.total : lang === "ar" ? "إجمالي الخدمات" : "services total"}
+            </p>
             <p className="mt-1 font-display text-[30px] leading-none text-espresso tabular-nums">{formatQAR(summary.total, lang)}</p>
           </div>
           <div className="text-end">

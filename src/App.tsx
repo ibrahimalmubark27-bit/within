@@ -3,7 +3,7 @@ import Lenis from "lenis";
 import { motion, AnimatePresence } from "framer-motion";
 import { LangProvider, useLang } from "./lib/i18n";
 import { formatQAR } from "./lib/data";
-import { pullSync, useServices } from "./lib/store";
+import { pullSync, useServices, useStore } from "./lib/store";
 import { Header } from "./components/Header";
 import { Hero } from "./components/Hero";
 import { Services } from "./components/Services";
@@ -153,9 +153,11 @@ function Site() {
 function CartBar({ cart, onOpen, onClear }: { cart: string[]; onOpen: () => void; onClear: () => void }) {
   const { t, lang } = useLang();
   const services = useServices();
+  const { settings } = useStore();
   const count = cart.length;
   const chosenNow = services.filter((s) => cart.includes(s.id));
-  const total = chosenNow.reduce((a, s) => a + s.price, 0);
+  const fee = count ? (settings.deliveryFee ?? 0) : 0;
+  const total = chosenNow.reduce((a, s) => a + s.price, 0) + fee;
 
   return (
     <AnimatePresence>
@@ -172,6 +174,7 @@ function CartBar({ cart, onOpen, onClear }: { cart: string[]; onOpen: () => void
             <span className="shrink-0 h-8 min-w-8 px-1.5 rounded-full bg-butter text-espresso text-[12px] tabular-nums grid place-items-center">{count}</span>
             <span className="font-display text-[17px] leading-none tabular-nums">
               {formatQAR(total, lang)}
+              <span className="ms-2 font-sans text-[10.5px] text-alabaster/50 align-middle">{fee > 0 ? (lang === "ar" ? "شامل التوصيل" : "incl. delivery") : (lang === "ar" ? "+ التوصيل حسب المنطقة" : "+ delivery by zone")}</span>
             </span>
             <span className="hidden sm:block text-[12px] text-alabaster/55 truncate max-w-[38vw]">
               {chosenNow.map((s) => (lang === "ar" ? s.nameAr : s.name)).join(" · ")}

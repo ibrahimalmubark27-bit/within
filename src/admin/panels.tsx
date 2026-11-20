@@ -482,6 +482,7 @@ export function SettingsPanel() {
       addressAr: form.addressAr.trim(),
       syncUrl: form.syncUrl ?? prev.syncUrl,
       slotCapacity: form.slotCapacity ?? prev.slotCapacity,
+      deliveryFee: Math.max(0, Number(form.deliveryFee ?? prev.deliveryFee ?? 0) || 0),
     }));
     setSaved(true);
     void pushSync();
@@ -500,6 +501,20 @@ export function SettingsPanel() {
         <label className="block">
           <span className="eyebrow text-espresso/55 !text-[10px]">{t.set.waLabel}</span>
           <input className={inputCls} dir="ltr" value={form.whatsappDisplay} onChange={(e) => setForm({ ...form, whatsappDisplay: e.target.value })} />
+        </label>
+        <label className="block">
+          <span className="eyebrow text-espresso/55 !text-[10px]">{lang === "ar" ? "رسوم التوصيل — زيارة منزلية (ر.ق)" : "Delivery charge — home visit (QAR)"}</span>
+          <input
+            className={inputCls + " tabular-nums"}
+            dir="ltr"
+            inputMode="numeric"
+            placeholder={lang === "ar" ? "اتركيه فارغًا — يختلف حسب المنطقة" : "Leave empty — varies by zone"}
+            value={form.deliveryFee ? form.deliveryFee : ""}
+            onChange={(e) => setForm({ ...form, deliveryFee: Number(e.target.value.replace(/\D/g, "")) || 0 })}
+          />
+          <span className="mt-2 block text-[11.5px] leading-relaxed text-espresso/50">
+            {lang === "ar" ? "اتركيه فارغًا (0) لأن السعر يختلف حسب المنطقة — وتظهر العبارة «حسب المنطقة — يُحدَّد في واتساب» في الحجز والرسالة." : "Leave empty (0) because the price varies by zone — the booking and WhatsApp message then show “by zone — confirmed on WhatsApp”."}
+          </span>
         </label>
         <label className="block">
           <span className="eyebrow text-espresso/55 !text-[10px]">

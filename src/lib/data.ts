@@ -178,39 +178,45 @@ export interface Artisan {
 
 /** Temporary: staff portraits hidden until real photos are supplied.
  *  Set back to `true` when the official photos are uploaded to public/images/. */
-export const SHOW_ARTISAN_IMAGES = false;
+export const SHOW_ARTISAN_IMAGES = true;
 
 export const ARTISANS: Artisan[] = [
   {
     id: "noor",
-    name: "Noor",
-    nameAr: "نور",
-    title: "Atelier Director · Colour",
-    titleAr: "مديرة الأتيليه",
-    image: "images/artisan1.jpg",
+    name: "Lovely",
+    nameAr: "لوفلي",
+    title: "Nail Artisan",
+    titleAr: "أخصائية أظافر",
+    image: "images/artisan1.webp",
   },
   {
     id: "sofia",
-    name: "Sofia",
-    nameAr: "صوفيا",
-    title: "Senior Stylist · Cut & Form",
-    titleAr: "خبيرة تصفيف الشعر",
-    image: "images/artisan2.jpg",
+    name: "Jannel",
+    nameAr: "جانيل",
+    title: "Nail Artisan",
+    titleAr: "أخصائية أظافر",
+    image: "images/artisan2.webp",
   },
   {
     id: "maya",
-    name: "Maya",
-    nameAr: "مايا",
-    title: "Master Nail Artisan",
-    titleAr: "أخصائية العناية بالأظافر",
-    image: "images/artisan3.jpg",
+    name: "Jhou",
+    nameAr: "جو",
+    title: "Nail Artisan",
+    titleAr: "أخصائية أظافر",
+    image: "images/artisan3.webp",
   },
 ];
 
+/** Home-visit (mobile salon) delivery charge in QAR.
+ *  0 = غير محدد: السعر يختلف حسب المنطقة، ويُتفق عليه في واتساب (يُضبط من لوحة الإدارة عند الحاجة). */
+export const DEFAULT_DELIVERY_FEE = 0;
+
 export const SALON = {
-  whatsapp: "97450000000",
-  whatsappDisplay: "+974 5000 0000",
-  instagram: "https://instagram.com/",
+  whatsapp: "97431011007",
+  whatsappDisplay: "+974 3101 1007",
+  instagram: "https://www.instagram.com/withinbeauty.qa",
+  tiktok: "https://www.tiktok.com/@withinbeauty.qa",
+  snapchat: "https://www.snapchat.com/add/withinbeauty.qa",
   address: "Pearl Boulevard, The Pearl-Qatar, Doha",
   addressAr: "بوليفارد اللؤلؤة، اللؤلؤة-قطر، الدوحة",
   maps: "https://maps.google.com/?q=The+Pearl+Qatar+Doha",

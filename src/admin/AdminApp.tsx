@@ -184,7 +184,7 @@ function Gate({ onPass }: { onPass: () => void }) {
       >
         <div className="flex justify-center overflow-visible">
           <img
-            src="https://i.postimg.cc/9M2tgrgG/IMG-4209.png"
+            src="images/logo.png"
             alt="within BEAUTY SALON AND SPA"
             className="h-10 md:h-11 w-auto mx-auto object-contain mix-blend-multiply mb-5"
             loading="eager"

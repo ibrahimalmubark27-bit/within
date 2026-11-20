@@ -1,7 +1,7 @@
 import { useRef } from "react";
 import { motion, useScroll, useTransform } from "framer-motion";
 import { useLang } from "../lib/i18n";
-import { IMAGES } from "../lib/data";
+import { ARTISANS, IMAGES } from "../lib/data";
 import { useStore } from "../lib/store";
 import { Line, LogoImg, Reveal } from "./ui";
 
@@ -87,6 +87,37 @@ export function Atelier() {
               </figure>
             </Reveal>
           ))}
+        </div>
+
+        {/* Our artisans */}
+        <div className="col-span-12 mt-10">
+          <Reveal>
+            <div className="flex items-center gap-4">
+              <p className="eyebrow text-espresso/70 shrink-0">{t.atelier.artisans}</p>
+              <span className="flex-1 h-px bg-espresso/10" />
+            </div>
+            <p className="mt-4 text-[14px] text-espresso/60">{t.atelier.artisansSub}</p>
+          </Reveal>
+          <div className="mt-10 grid sm:grid-cols-3 gap-6 md:gap-8">
+            {ARTISANS.map((a, i) => (
+              <Reveal key={a.id} delay={i * 0.08}>
+                <figure className="group">
+                  <div className="aspect-[4/5] w-full overflow-hidden rounded-[18px] bg-alabaster">
+                    <img
+                      src={a.image}
+                      alt={lang === "ar" ? a.nameAr : a.name}
+                      loading="lazy"
+                      className="w-full h-full object-cover object-top transition-transform duration-[1600ms] ease-[cubic-bezier(.22,1,.36,1)] group-hover:scale-[1.04]"
+                    />
+                  </div>
+                  <figcaption className="mt-5 flex items-baseline justify-between gap-3">
+                    <span className="font-display text-[26px] text-espresso accent leading-none">{lang === "ar" ? a.nameAr : a.name}</span>
+                    <span className="text-[11px] text-espresso/55 text-end">{lang === "ar" ? a.titleAr : a.title}</span>
+                  </figcaption>
+                </figure>
+              </Reveal>
+            ))}
+          </div>
         </div>
 
       </div>

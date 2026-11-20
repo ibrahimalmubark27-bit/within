@@ -83,54 +83,82 @@ export interface BookingSummary {
   date: Date;
   time: string;
   duration: number;
+  /** Services subtotal (before delivery). */
+  subtotal: number;
+  /** Home-visit delivery charge. */
+  deliveryFee: number;
+  /** subtotal + deliveryFee */
   total: number;
   deposit: "half" | "full";
   name: string;
   phone: string; // 8 digits
+  /** Home address — the artisan comes to the guest. */
+  address: string;
   notes: string;
 }
 
+function phoneDisplay(p: string) {
+  const d = p.replace(/\D/g, "");
+  return d.length === 8 ? `+974 ${d.slice(0, 4)} ${d.slice(4)}` : `+974 ${p}`;
+}
+
+/** Ready-to-send WhatsApp order for the salon (arrives on SALON.whatsapp). */
 export function whatsappMessage(b: BookingSummary, lang: Lang, durationLabel: string) {
-  const due = b.deposit === "half" ? Math.round(b.total / 2) : b.total;
   const svc = b.services.map((s) => `• ${lang === "ar" ? s.nameAr : s.name} — ${formatQAR(s.price, lang)}`).join("\n");
   const dateStr = formatLongDate(b.date, lang);
   if (lang === "ar") {
     return [
-      `مرحباً within ✨`,
-      `أودّ تأكيد موعدي في الأتيليه.`,
-      ``,
+      `✨ *طلب حجز جديد — within*`,
       `رقم الحجز: ${b.ref}`,
-      `الاسم: ${b.name}`,
-      `الهاتف: +974 ${b.phone}`,
       ``,
-      `الخدمات:`,
+      `👤 *بيانات العميلة*`,
+      `الاسم: ${b.name}`,
+      `الجوال: ${phoneDisplay(b.phone)}`,
+      ...(b.address ? [`العنوان: ${b.address}`] : []),
+      ``,
+      `💅 *الخدمات*`,
       svc,
       ``,
-      `الموعد: ${dateStr} — ${b.time} (بتوقيت قطر)`,
-      `الخبيرة: ${b.artisanName}`,
-      `المدة: ${durationLabel}`,
-      `الإجمالي: ${formatQAR(b.total, lang)}`,
-      ...(PAYMENTS_ENABLED ? [`المقدّم: ${b.deposit === "half" ? "٥٠٪" : "كامل المبلغ"} (${formatQAR(due, lang)})`] : []),
-      b.notes ? `\nطلبات خاصة: ${b.notes}` : ``,
+      `📅 *الموعد*`,
+      `${dateStr} — ${b.time} (بتوقيت قطر)`,
+      `الموظفة: ${b.artisanName}`,
+      `المدة التقديرية: ${durationLabel}`,
+      ``,
+      `🧾 *الحساب*`,
+      `الخدمات: ${formatQAR(b.subtotal, lang)}`,
+      ...(b.deliveryFee > 0
+        ? [`رسوم التوصيل (زيارة منزلية): ${formatQAR(b.deliveryFee, lang)}`, `*الإجمالي: ${formatQAR(b.total, lang)}*`]
+        : [`رسوم التوصيل: حسب المنطقة (يُحدَّد عند التأكيد)`, `*إجمالي الخدمات: ${formatQAR(b.total, lang)}*`]),
+      b.notes ? `\n📝 ملاحظات: ${b.notes}` : ``,
+      ``,
+      `الدفع عند الزيارة. أرجو تأكيد الموعد 🤍`,
     ].join("\n");
   }
   return [
-    `Hello within ✨`,
-    `I'd like to confirm my atelier appointment.`,
-    ``,
+    `✨ *New booking request — within*`,
     `Reference: ${b.ref}`,
-    `Guest: ${b.name}`,
-    `Phone: +974 ${b.phone}`,
     ``,
-    `Treatments:`,
+    `👤 *Guest*`,
+    `Name: ${b.name}`,
+    `Phone: ${phoneDisplay(b.phone)}`,
+    ...(b.address ? [`Address: ${b.address}`] : []),
+    ``,
+    `💅 *Services*`,
     svc,
     ``,
-    `When: ${dateStr} — ${b.time} (Doha time)`,
+    `📅 *Appointment*`,
+    `${dateStr} — ${b.time} (Doha time)`,
     `Artisan: ${b.artisanName}`,
-    `Duration: ${durationLabel}`,
-    `Total: ${formatQAR(b.total, lang)}`,
-    ...(PAYMENTS_ENABLED ? [`Deposit: ${b.deposit === "half" ? "50%" : "Paid in full"} (${formatQAR(due, lang)})`] : []),
-    b.notes ? `\nSpecial requests: ${b.notes}` : ``,
+    `Estimated duration: ${durationLabel}`,
+    ``,
+    `🧾 *Bill*`,
+    `Services: ${formatQAR(b.subtotal, lang)}`,
+    ...(b.deliveryFee > 0
+      ? [`Delivery charge (home visit): ${formatQAR(b.deliveryFee, lang)}`, `*Total: ${formatQAR(b.total, lang)}*`]
+      : [`Delivery charge: by zone (confirmed on WhatsApp)`, `*Services total: ${formatQAR(b.total, lang)}*`]),
+    b.notes ? `\n📝 Notes: ${b.notes}` : ``,
+    ``,
+    `Payment on visit. Kindly confirm the appointment 🤍`,
   ].join("\n");
 }
 
@@ -145,7 +173,16 @@ export function waHref(phone: string, text?: string) {
 }
 
 export function whatsappUrl(text: string) {
-  return waHref(SALON.whatsapp, text);
+  // Prefer the number saved in the Back Office; fall back to the built-in salon number.
+  let phone = SALON.whatsapp;
+  try {
+    const raw = typeof localStorage !== "undefined" ? localStorage.getItem("within-admin-v1") : null;
+    const w = raw ? (JSON.parse(raw)?.settings?.whatsapp as string | undefined) : undefined;
+    if (w && /^\d{8,15}$/.test(w) && w !== "97450000000") phone = w;
+  } catch {
+    /* ignore */
+  }
+  return waHref(phone, text);
 }
 
 function icsDate(d: Date) {
@@ -180,7 +217,7 @@ export function downloadICS(b: BookingSummary) {
     `DTEND:${icsDate(endUTC)}`,
     `SUMMARY:${icsEscape("within — Atelier Appointment")}`,
     `DESCRIPTION:${icsEscape(desc)}`,
-    `LOCATION:${icsEscape(SALON.address)}`,
+    `LOCATION:${icsEscape(b.address || SALON.address)}`,
     "BEGIN:VALARM",
     "TRIGGER:-PT2H",
     "ACTION:DISPLAY",

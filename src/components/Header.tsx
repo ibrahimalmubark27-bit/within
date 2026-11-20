@@ -53,7 +53,7 @@ export function Header({ onBook, onNav, count = 0 }: { onBook: () => void; onNav
           className="flex items-center overflow-visible py-2 border-0 bg-transparent p-0"
         >
           <img
-            src="https://i.postimg.cc/9M2tgrgG/IMG-4209.png"
+            src="images/logo.png"
             alt="within BEAUTY SALON AND SPA"
             style={{ width: "210px", height: "auto", minWidth: "180px" }}
             className="object-contain mix-blend-multiply transition-transform duration-200 hover:scale-105"

@@ -24,7 +24,7 @@ export function BrandImg({ className, fallbackSize = "sm" }: { className?: strin
   if (failed) return <Logo size={fallbackSize} className={className} />;
   return (
     <img
-      src="https://i.postimg.cc/9M2tgrgG/IMG-4209.png"
+      src={LOGO_SRC}
       alt="within BEAUTY SALON AND SPA"
       className={cn("h-12 max-w-[42vw] sm:max-w-[36vw] md:max-w-none md:h-16 lg:h-20 w-auto object-contain mix-blend-multiply", className)}
       onError={() => setFailed(true)}
@@ -35,7 +35,8 @@ export function BrandImg({ className, fallbackSize = "sm" }: { className?: strin
 }
 
 /* ───────── Wordmark: calligraphic w + serif ithin ───────── */
-export const LOGO_SRC = "https://i.postimg.cc/9M2tgrgG/IMG-4209.png";
+export const LOGO_SRC = "images/logo.png";
+export const LOGO_BUTTER_SRC = "images/logo-butter.png";
 
 export function LogoImg({ className = "", alt = "within BEAUTY SALON AND SPA" }: { className?: string; alt?: string }) {
   const [failed, setFailed] = useState(false);
@@ -298,6 +299,16 @@ export const InstagramIcon = ({ className }: IconProps) => (
     <rect x="3.5" y="3.5" width="17" height="17" rx="5" stroke="currentColor" strokeWidth="1" />
     <circle cx="12" cy="12" r="4" stroke="currentColor" strokeWidth="1" />
     <circle cx="17.2" cy="6.8" r="0.8" fill="currentColor" />
+  </svg>
+);
+export const TikTokIcon = ({ className }: IconProps) => (
+  <svg viewBox="0 0 24 24" fill="currentColor" className={cn("w-4 h-4", className)} aria-hidden>
+    <path d="M16.5 3h-2.6v11.2a2.6 2.6 0 1 1-2.2-2.57V8.95a5.2 5.2 0 1 0 4.8 5.19V8.9a6.3 6.3 0 0 0 3.6 1.13V7.42a3.7 3.7 0 0 1-3.6-3.7V3z" />
+  </svg>
+);
+export const SnapchatIcon = ({ className }: IconProps) => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.2" strokeLinejoin="round" strokeLinecap="round" className={cn("w-4 h-4", className)} aria-hidden>
+    <path d="M12 3.2c2.5 0 4 1.9 4 4.3 0 .9-.1 1.9-.1 2.5.4.2.9.1 1.4-.2.6-.3 1.2.5.6 1.1-.5.5-1.2.8-1.8.9.5 2.4 2.3 3.6 4 3.9.5.1.5.7-.1 1-.8.4-1.9.5-2.4 1-.2.3-.2.7-.7.8-.6.1-1.2-.2-1.9-.2-.9 0-1.4.5-2.3 1.1-.5.3-1.1.5-1.7.5s-1.2-.2-1.7-.5c-.9-.6-1.4-1.1-2.3-1.1-.7 0-1.3.3-1.9.2-.5-.1-.5-.5-.7-.8-.5-.5-1.6-.6-2.4-1-.6-.3-.6-.9-.1-1 1.7-.3 3.5-1.5 4-3.9-.6-.1-1.3-.4-1.8-.9-.6-.6 0-1.4.6-1.1.5.3 1 .4 1.4.2 0-.6-.1-1.6-.1-2.5 0-2.4 1.5-4.3 4-4.3Z" />
   </svg>
 );
 export const AppleIcon = ({ className }: IconProps) => (

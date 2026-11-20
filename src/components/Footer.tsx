@@ -2,14 +2,14 @@ import { useLang } from "../lib/i18n";
 import { SALON } from "../lib/data";
 import { useStore } from "../lib/store";
 import { waHref } from "../lib/booking";
-import { ArrowIcon, InstagramIcon, LangToggle, Magnetic, Reveal, WhatsAppIcon } from "./ui";
+import { ArrowIcon, InstagramIcon, LangToggle, LOGO_BUTTER_SRC, Magnetic, Reveal, SnapchatIcon, TikTokIcon, WhatsAppIcon } from "./ui";
 
 export function Footer({ onBook, onNav }: { onBook: () => void; onNav: (id: string) => void }) {
   const { t } = useLang();
   const { settings } = useStore();
   return (
     <footer className="relative bg-espresso text-alabaster overflow-hidden">
-      <div className="mx-auto max-w-[1440px] px-5 md:px-10 pt-24 md:pt-32 pb-10">
+      <div className="mx-auto max-w-[1440px] px-5 md:px-10 pt-24 md:pt-32 pb-28">
         <div className="grid grid-cols-12 gap-6 items-end">
           <div className="col-span-12 md:col-span-7">
             <p className="eyebrow text-alabaster/50">{t.drawer.title}</p>
@@ -47,18 +47,33 @@ export function Footer({ onBook, onNav }: { onBook: () => void; onNav: (id: stri
           </div>
           <div>
             <p className="eyebrow text-alabaster/40">{t.footer.follow}</p>
-            <ul className="mt-4 space-y-2 text-[13.5px] text-alabaster/80">
-              <li>
-                <a href={SALON.instagram} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 hover:text-butter transition-colors duration-500 rounded-sm">
-                  <InstagramIcon /> Instagram
+            <div className="mt-4 flex items-center gap-2.5">
+              {[
+                { key: "instagram", href: SALON.instagram, label: "Instagram", Icon: InstagramIcon },
+                { key: "tiktok", href: SALON.tiktok, label: "TikTok", Icon: TikTokIcon },
+                { key: "snapchat", href: SALON.snapchat, label: "Snapchat", Icon: SnapchatIcon },
+              ].map(({ key, href, label, Icon }) => (
+                <a
+                  key={key}
+                  href={href}
+                  target="_blank"
+                  rel="noreferrer noopener"
+                  aria-label={label}
+                  title={label}
+                  className="w-11 h-11 rounded-full border-[0.5px] border-alabaster/25 grid place-items-center text-alabaster/85 transition-all duration-500 hover:bg-butter hover:text-espresso hover:border-butter hover:-translate-y-0.5"
+                >
+                  <Icon className="w-[18px] h-[18px]" />
                 </a>
-              </li>
-              <li>
-                <a href={waHref(settings.whatsapp)} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 hover:text-butter transition-colors duration-500 rounded-sm">
-                  <WhatsAppIcon /> <span dir="ltr">{settings.whatsappDisplay}</span>
-                </a>
-              </li>
-            </ul>
+              ))}
+            </div>
+            <a
+              href={waHref(settings.whatsapp)}
+              target="_blank"
+              rel="noreferrer"
+              className="mt-4 inline-flex items-center gap-2 text-[13.5px] text-alabaster/80 hover:text-butter transition-colors duration-500 rounded-sm"
+            >
+              <WhatsAppIcon /> <span dir="ltr">{settings.whatsappDisplay}</span>
+            </a>
           </div>
           <div>
             <p className="eyebrow text-alabaster/40">{t.footer.language}</p>
@@ -68,10 +83,10 @@ export function Footer({ onBook, onNav }: { onBook: () => void; onNav: (id: stri
 
         <Reveal y={60} className="mt-24 flex justify-center">
           <img
-            src="https://i.postimg.cc/9M2tgrgG/IMG-4209.png"
+            src={LOGO_BUTTER_SRC}
             alt="within BEAUTY SALON AND SPA"
-            style={{ width: "240px", height: "auto", minWidth: "200px" }}
-            className="object-contain mix-blend-multiply opacity-90 mb-4"
+            style={{ width: "260px", height: "auto", minWidth: "210px" }}
+            className="object-contain opacity-95 mb-4"
             loading="eager"
             decoding="async"
           />
