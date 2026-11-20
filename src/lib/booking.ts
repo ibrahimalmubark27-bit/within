@@ -164,12 +164,14 @@ export function whatsappMessage(b: BookingSummary, lang: Lang, durationLabel: st
 
 /** Device-aware WhatsApp link:
  *  – touch devices open the WhatsApp app directly (whatsapp://) — never blocked
- *  – desktop uses the web click-to-chat (wa.me) */
+ *  – desktop uses the click-to-chat endpoint directly: the wa.me redirect
+ *    mangles emoji inside ?text= (and a wrong separator used to 404). */
 export function waHref(phone: string, text?: string) {
   const digits = (phone || "").replace(/\D/g, "");
-  const t = text ? `&text=${encodeURIComponent(text)}` : "";
+  const t = text ? encodeURIComponent(text) : "";
   const touch = typeof window !== "undefined" && window.matchMedia("(pointer: coarse)").matches;
-  return touch ? `whatsapp://send?phone=${digits}${t}` : `https://wa.me/${digits}${t}`;
+  const base = touch ? `whatsapp://send?phone=${digits}` : `https://api.whatsapp.com/send?phone=${digits}`;
+  return t ? `${base}&text=${t}` : base;
 }
 
 export function whatsappUrl(text: string) {
