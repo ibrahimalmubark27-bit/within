@@ -10,12 +10,12 @@ import { EASE, Magnetic, WhatsAppIcon } from "./ui";
 function introMessage(lang: "en" | "ar", lastAdded?: string) {
   if (lang === "ar") {
     return lastAdded
-      ? `السلام عليكم within ✨\nأرغب بالحجز: ${lastAdded}\nهل يوجد موعد متاح؟`
-      : `السلام عليكم within ✨\nأرغب بحجز موعد في الأتيليه. ممكن المساعدة من فضلك؟`;
+      ? `السلام عليكم within\nأرغب بالحجز: ${lastAdded}\nهل يوجد موعد متاح؟`
+      : `السلام عليكم within\nأرغب بحجز موعد في الأتيليه. ممكن المساعدة من فضلك؟`;
   }
   return lastAdded
-    ? `Hello within ✨\nI'd like to book: ${lastAdded}\nDo you have any availability?`
-    : `Hello within ✨\nI'd like to book an appointment at the atelier. Could you help me?`;
+    ? `Hello within\nI'd like to book: ${lastAdded}\nDo you have any availability?`
+    : `Hello within\nI'd like to book an appointment at the atelier. Could you help me?`;
 }
 
 /** Suggests an artisan-facing price list so the guest knows what to expect. */

@@ -108,57 +108,57 @@ export function whatsappMessage(b: BookingSummary, lang: Lang, durationLabel: st
   const dateStr = formatLongDate(b.date, lang);
   if (lang === "ar") {
     return [
-      `✨ *طلب حجز جديد — within*`,
+      `*طلب حجز جديد — within*`,
       `رقم الحجز: ${b.ref}`,
       ``,
-      `👤 *بيانات العميلة*`,
+      `*بيانات العميلة*`,
       `الاسم: ${b.name}`,
       `الجوال: ${phoneDisplay(b.phone)}`,
       ...(b.address ? [`العنوان: ${b.address}`] : []),
       ``,
-      `💅 *الخدمات*`,
+      `*الخدمات*`,
       svc,
       ``,
-      `📅 *الموعد*`,
+      `*الموعد*`,
       `${dateStr} — ${b.time} (بتوقيت قطر)`,
       `الموظفة: ${b.artisanName}`,
       `المدة التقديرية: ${durationLabel}`,
       ``,
-      `🧾 *الحساب*`,
+      `*الحساب*`,
       `الخدمات: ${formatQAR(b.subtotal, lang)}`,
       ...(b.deliveryFee > 0
         ? [`رسوم التوصيل (زيارة منزلية): ${formatQAR(b.deliveryFee, lang)}`, `*الإجمالي: ${formatQAR(b.total, lang)}*`]
         : [`رسوم التوصيل: حسب المنطقة (يُحدَّد عند التأكيد)`, `*إجمالي الخدمات: ${formatQAR(b.total, lang)}*`]),
-      b.notes ? `\n📝 ملاحظات: ${b.notes}` : ``,
+      b.notes ? `\nملاحظات: ${b.notes}` : ``,
       ``,
-      `الدفع عند الزيارة. أرجو تأكيد الموعد 🤍`,
+      `الدفع عند الزيارة. أرجو تأكيد الموعد`,
     ].join("\n");
   }
   return [
-    `✨ *New booking request — within*`,
+    `*New booking request — within*`,
     `Reference: ${b.ref}`,
     ``,
-    `👤 *Guest*`,
+    `*Guest*`,
     `Name: ${b.name}`,
     `Phone: ${phoneDisplay(b.phone)}`,
     ...(b.address ? [`Address: ${b.address}`] : []),
     ``,
-    `💅 *Services*`,
+    `*Services*`,
     svc,
     ``,
-    `📅 *Appointment*`,
+    `*Appointment*`,
     `${dateStr} — ${b.time} (Doha time)`,
     `Artisan: ${b.artisanName}`,
     `Estimated duration: ${durationLabel}`,
     ``,
-    `🧾 *Bill*`,
+    `*Bill*`,
     `Services: ${formatQAR(b.subtotal, lang)}`,
     ...(b.deliveryFee > 0
       ? [`Delivery charge (home visit): ${formatQAR(b.deliveryFee, lang)}`, `*Total: ${formatQAR(b.total, lang)}*`]
       : [`Delivery charge: by zone (confirmed on WhatsApp)`, `*Services total: ${formatQAR(b.total, lang)}*`]),
-    b.notes ? `\n📝 Notes: ${b.notes}` : ``,
+    b.notes ? `\nNotes: ${b.notes}` : ``,
     ``,
-    `Payment on visit. Kindly confirm the appointment 🤍`,
+    `Payment on visit. Kindly confirm the appointment`,
   ].join("\n");
 }
 

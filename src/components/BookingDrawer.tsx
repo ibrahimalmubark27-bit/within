@@ -26,7 +26,7 @@ function quickInquiry(lang: "en" | "ar", services: Service[]) {
   const total = services.reduce((a, s) => a + s.price, 0);
   if (lang === "ar") {
     return [
-      `السلام عليكم within ✨`,
+      `السلام عليكم within`,
       `أرغب بحجز المواعيد التالية:`,
       services.length ? lines : "• (لم أحدّد علاجات بعد)",
       services.length ? `\nالمدة التقديرية: ${formatDuration(dur, lang)}\nالإجمالي: ${formatQAR(total, lang)}` : "",
@@ -34,7 +34,7 @@ function quickInquiry(lang: "en" | "ar", services: Service[]) {
     ].join("\n");
   }
   return [
-    `Hello within ✨`,
+    `Hello within`,
     `I'd like to book the following:`,
     services.length ? lines : "• (haven't chosen yet)",
     services.length ? `\nEstimated duration: ${formatDuration(dur, lang)}\nTotal: ${formatQAR(total, lang)}` : "",

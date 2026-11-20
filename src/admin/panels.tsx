@@ -140,7 +140,7 @@ export function Stat({ label, value, note, accent }: { label: string; value: str
 
 export function guestPhoneHref(b: Booking) {
   const num = b.phone.replace(/\D/g, "").startsWith("974") ? b.phone.replace(/\D/g, "") : `974${b.phone.replace(/\D/g, "")}`;
-  const msg = `Hello ${b.name.split(" ")[0]} ✨\nYour within appointment ${b.ref} is set for ${b.date} at ${b.time} (Doha time).\nTotal: QAR ${b.total}\nWe look forward to welcoming you.`;
+  const msg = `Hello ${b.name.split(" ")[0]}\nYour within appointment ${b.ref} is set for ${b.date} at ${b.time} (Doha time).\nTotal: QAR ${b.total}\nWe look forward to welcoming you.`;
   return waHref(num, msg);
 }
 
