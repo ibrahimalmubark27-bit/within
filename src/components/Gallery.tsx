@@ -8,8 +8,8 @@ export function Gallery() {
 
   const labels =
     lang === "ar"
-      ? ["أظافر", "تصفيف", "صبغات", "الأتيليه", "رموش", "تجميل"]
-      : ["Nails", "Blow dry", "Colour", "The atelier", "Lashes", "Beauty"];
+      ? ["أظافر", "لمسة زبدية", "فرنش", "باديكير", "عناية", "جمال"]
+      : ["Nails", "Butter gloss", "French", "Pedicure", "Care", "Beauty"];
 
   const shots = media.gallery.map((src, i) => ({ src, label: labels[i % labels.length] }));
 

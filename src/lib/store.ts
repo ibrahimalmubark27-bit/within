@@ -91,9 +91,9 @@ export interface Media {
 export const DEFAULT_MEDIA: Media = {
   heroImage: "images/hero.jpg",
   storefrontImage: "images/atelier.jpg",
-  shampooImage: "images/color.jpg",
+  shampooImage: "images/gallery-butter.jpg",
   basinImage: "images/pedicure.jpg",
-  gallery: ["images/manicure.jpg", "images/blowdry.jpg", "images/color.jpg", "images/atelier.jpg"],
+  gallery: ["images/manicure.jpg", "images/gallery-butter.jpg", "images/gallery-french.jpg", "images/gallery-pedi.jpg"],
 };
 
 export interface State {
