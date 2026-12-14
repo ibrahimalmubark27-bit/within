@@ -205,12 +205,12 @@ function seed(): Booking[] {
   };
 
   return [
-    make(1, "Amal Al-Thani", "3312 4478", ["Long-Wear Gel Polish Application", "The Essential Classic Pedicure"], iso(0, 17, 30), "17:30", "Jhou", "confirmed", "deposit", "half", "apple", "Gel in soft nude."),
+    make(1, "Amal Al-Thani", "3312 4478", ["Long-Wear Gel Polish Application", "The Essential Classic Pedicure"], iso(0, 17, 30), "17:30", "Jhoy", "confirmed", "deposit", "half", "apple", "Gel in soft nude."),
     make(2, "Layla Haddad", "5590 1123", ["Bespoke Balayage & Sun-Kissed Lights"], iso(1, 10, 0), "10:00", "Lovely", "new", "deposit", "half", "card", "Wants warm caramel tones."),
     make(3, "Noora Al-Kuwari", "6674 9021", ["The Signature Atelier Blowout (Long)", "Classic Pure Polish Application"], iso(1, 19, 0), "19:00", "Jannel", "confirmed", "paid", "full", "apple"),
     make(4, "Fatma Al-Sulaiti", "3045 7788", ["Full Dimensional Color Alchemy"], iso(2, 14, 30), "14:30", "Lovely", "new", "pending", "half", "card", "Colour consultation first."),
     make(5, "Maryam Zainal", "7712 3390", ["Couture Precision Cut & Styling", "Couture Deep Recovery Hair Ritual"], iso(-2, 16, 0), "16:00", "Jannel", "completed", "paid", "full", "apple"),
-    make(6, "Hessa Al-Mannai", "5566 2210", ["Long-Wear Gel Polish Pedicure"], iso(-1, 12, 0), "12:00", "Jhou", "cancelled", "refunded", "half", "card", "Rescheduled by guest."),
+    make(6, "Hessa Al-Mannai", "5566 2210", ["Long-Wear Gel Polish Pedicure"], iso(-1, 12, 0), "12:00", "Jhoy", "cancelled", "refunded", "half", "card", "Rescheduled by guest."),
   ];
 }
 

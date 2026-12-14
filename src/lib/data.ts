@@ -199,8 +199,8 @@ export const ARTISANS: Artisan[] = [
   },
   {
     id: "maya",
-    name: "Jhou",
-    nameAr: "جو",
+    name: "Jhoy",
+    nameAr: "جوي",
     title: "Nail Artisan",
     titleAr: "أخصائية أظافر",
     image: "images/artisan3.webp",
