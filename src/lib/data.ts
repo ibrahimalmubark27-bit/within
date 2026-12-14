@@ -180,6 +180,10 @@ export interface Artisan {
  *  Set back to `true` when the official photos are uploaded to public/images/. */
 export const SHOW_ARTISAN_IMAGES = true;
 
+/** صور «العناية اليومية» و«طقوس السبا» أسفل قسم الأتيليه.
+ *  مُخفاة مؤقتًا — أعِدها إلى `true` لرجوعها كما كانت. */
+export const SHOW_CARE_IMAGES = false;
+
 export const ARTISANS: Artisan[] = [
   {
     id: "noor",

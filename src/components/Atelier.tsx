@@ -1,7 +1,7 @@
 import { useRef } from "react";
 import { motion, useScroll, useTransform } from "framer-motion";
 import { useLang } from "../lib/i18n";
-import { ARTISANS, IMAGES } from "../lib/data";
+import { ARTISANS, IMAGES, SHOW_CARE_IMAGES } from "../lib/data";
 import { useStore } from "../lib/store";
 import { Line, LogoImg, Reveal } from "./ui";
 
@@ -67,7 +67,8 @@ export function Atelier() {
           </div>
         </div>
 
-        {/* Care & products — images managed from /admin › Media */}
+        {/* Care & products — hidden for now (SHOW_CARE_IMAGES = false in lib/data.ts) */}
+        {SHOW_CARE_IMAGES && (
         <div className="col-span-12 grid sm:grid-cols-2 gap-5 md:gap-8">
           {[
             { src: media.shampooImage, label: lang === "ar" ? "العناية اليومية" : "Everyday care" },
@@ -88,6 +89,7 @@ export function Atelier() {
             </Reveal>
           ))}
         </div>
+        )}
 
         {/* Our artisans */}
         <div className="col-span-12 mt-10">
