@@ -1,7 +1,7 @@
 import { useRef } from "react";
 import { motion, useScroll, useTransform } from "framer-motion";
 import { useLang } from "../lib/i18n";
-import { ARTISANS, IMAGES, SHOW_CARE_IMAGES } from "../lib/data";
+import { ARTISANS, IMAGES, SHOW_ATELIER_INTRO, SHOW_CARE_IMAGES } from "../lib/data";
 import { useStore } from "../lib/store";
 import { Line, LogoImg, Reveal } from "./ui";
 
@@ -15,6 +15,8 @@ export function Atelier() {
   return (
     <section id="atelier" ref={ref} className="relative bg-powder py-28 md:py-40 overflow-hidden">
       <div className="mx-auto max-w-[1440px] px-5 md:px-10 grid grid-cols-12 gap-x-6 gap-y-16">
+        {SHOW_ATELIER_INTRO && (
+        <>
         <div className="col-span-12 lg:col-span-5 relative">
           <Reveal y={40}>
             <div className="relative aspect-[3/4] w-full max-w-[480px] overflow-hidden rounded-t-[999px] rounded-b-[20px] grain">
@@ -66,6 +68,8 @@ export function Atelier() {
             ))}
           </div>
         </div>
+        </>
+        )}
 
         {/* Care & products — hidden for now (SHOW_CARE_IMAGES = false in lib/data.ts) */}
         {SHOW_CARE_IMAGES && (

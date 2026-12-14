@@ -184,6 +184,10 @@ export const SHOW_ARTISAN_IMAGES = true;
  *  مُخفاة مؤقتًا — أعِدها إلى `true` لرجوعها كما كانت. */
 export const SHOW_CARE_IMAGES = false;
 
+/** المقدمة الكاملة لقسم الأتيليه (الصورة + «An architecture of calm» + النقاط الثلاث).
+ *  مُخفاة مؤقتًا — أعِدها إلى `true` لرجوعها. */
+export const SHOW_ATELIER_INTRO = false;
+
 export const ARTISANS: Artisan[] = [
   {
     id: "noor",
